@@ -43,6 +43,12 @@ export default class PrepScene extends Phaser.Scene {
       this.addSlot('inventory', i, x, 240 + row * (SLOT_HEIGHT + SLOT_GAP));
     }
 
+    this.rerollButton = this.addButton(SHOP_X - 68, 696, () => this.shop.reroll());
+    this.freezeButton = this.addButton(SHOP_X + 68, 696, () => this.shop.toggleFreeze());
+
+    this.sellArea = this.add.rectangle(INVENTORY_X, 605, SLOT_WIDTH * 2 + SLOT_GAP, SLOT_HEIGHT).setStrokeStyle(2, 0xa0525a);
+    this.add.text(INVENTORY_X, 605, 'Vendre : glisser un objet ici (moitié du prix)', { fontSize: '18px', color: '#e0a0a6' }).setOrigin(0.5);
+
     this.input.on('dragstart', (pointer, card) => this.children.bringToTop(card));
     this.input.on('drag', (pointer, card, x, y) => card.setPosition(x, y));
     this.input.on('dragend', (pointer, card) => this.dropCard(pointer, card));
@@ -51,6 +57,16 @@ export default class PrepScene extends Phaser.Scene {
 
   addTitle(x, text) {
     this.add.text(x, 100, text, { fontSize: '32px', color: '#ffffff' }).setOrigin(0.5);
+  }
+
+  addButton(x, y, action) {
+    const button = this.add.text(x, y, '', { fontSize: '18px', color: '#ffffff', backgroundColor: '#4a4560', fixedWidth: 128, align: 'center', padding: { y: 8 } }).setOrigin(0.5);
+    button.setInteractive({ useHandCursor: true });
+    button.on('pointerdown', () => {
+      action();
+      this.time.delayedCall(0, () => this.drawCards());
+    });
+    return button;
   }
 
   addSlot(zone, index, x, y) {
@@ -70,12 +86,15 @@ export default class PrepScene extends Phaser.Scene {
       if (item) this.cards.push(this.createOffer(i, item));
     });
     this.goldText.setText(`Or : ${this.shop.gold}`);
+    this.rerollButton.setText(`Relancer ${this.shop.rerollCost()}`).setAlpha(this.shop.canReroll() ? 1 : 0.4);
+    this.freezeButton.setText(this.shop.frozen ? 'Dégeler' : 'Geler');
   }
 
   // Un objet en vente : un clic l'achète
   createOffer(index, item) {
     const card = this.createItemView(SHOP_X, 170 + index * 78, item, `${item.price} or`);
     card.setAlpha(this.shop.canBuy(index, this.zones.inventory) ? 1 : 0.4);
+    if (this.shop.frozen) card.list[0].setStrokeStyle(3, 0x8fd3ff);
     card.setInteractive({ useHandCursor: true });
     card.on('pointerdown', () => {
       if (this.shop.buy(index, this.zones.inventory)) this.time.delayedCall(0, () => this.drawCards());
@@ -101,8 +120,10 @@ export default class PrepScene extends Phaser.Scene {
   // Lâcher un objet : on échange avec le contenu de la place visée
   dropCard(pointer, card) {
     const target = this.slots.find((slot) => slot.area.getBounds().contains(pointer.x, pointer.y));
-    if (target) {
-      const { zone, index } = card.from;
+    const { zone, index } = card.from;
+    if (this.sellArea.getBounds().contains(pointer.x, pointer.y)) {
+      this.shop.sell(this.zones[zone], index);
+    } else if (target) {
       const moved = this.zones[zone][index];
       this.zones[zone][index] = this.zones[target.zone][target.index];
       this.zones[target.zone][target.index] = moved;
