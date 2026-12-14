@@ -1,10 +1,10 @@
 import Item from '../entities/Item.js';
 
-// Objets de test, le temps de construire le combat
+// Objets de test, en attendant les vraies familles
 export const ITEMS = {
-  club: { id: 'club', name: 'Gourdin', damage: 25, cooldown: 3.2 },
-  dagger: { id: 'dagger', name: 'Dague', damage: 8, cooldown: 1.2 },
-  bow: { id: 'bow', name: 'Arc', damage: 18, cooldown: 2.4 },
+  club: { id: 'club', name: 'Gourdin', damage: 25, cooldown: 3.2, price: 20 },
+  dagger: { id: 'dagger', name: 'Dague', damage: 8, cooldown: 1.2, price: 10 },
+  bow: { id: 'bow', name: 'Arc', damage: 18, cooldown: 2.4, price: 15 },
 };
 
 // Chaque appel renvoie un nouvel exemplaire de l'objet
