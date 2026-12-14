@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import GameScene from './scenes/GameScene.js';
+import PrepScene from './scenes/PrepScene.js';
 
 // Configuration du jeu
 new Phaser.Game({
@@ -8,5 +9,5 @@ new Phaser.Game({
   height: 720,
   backgroundColor: '#1d1b26',
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
-  scene: [GameScene],
+  scene: [PrepScene, GameScene],
 });
