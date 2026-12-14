@@ -93,18 +93,18 @@ export default class PrepScene extends Phaser.Scene {
   // Un objet en vente : un clic l'achète
   createOffer(index, item) {
     const card = this.createItemView(SHOP_X, 170 + index * 78, item, `${item.price} or`);
-    card.setAlpha(this.shop.canBuy(index, this.zones.inventory) ? 1 : 0.4);
+    card.setAlpha(this.shop.canBuy(index, this.zones.tower, this.zones.inventory) ? 1 : 0.4);
     if (this.shop.frozen) card.list[0].setStrokeStyle(3, 0x8fd3ff);
     card.setInteractive({ useHandCursor: true });
     card.on('pointerdown', () => {
-      if (this.shop.buy(index, this.zones.inventory)) this.time.delayedCall(0, () => this.drawCards());
+      if (this.shop.buy(index, this.zones.tower, this.zones.inventory)) this.time.delayedCall(0, () => this.drawCards());
     });
     return card;
   }
 
   createItemView(x, y, item, extra) {
     const background = this.add.rectangle(0, 0, SLOT_WIDTH, SLOT_HEIGHT, 0x34466b);
-    const name = this.add.text(0, -12, item.name, { fontSize: '22px', color: '#ffffff' }).setOrigin(0.5);
+    const name = this.add.text(0, -12, `${item.name} ${'★'.repeat(item.stars)}`.trim(), { fontSize: '22px', color: '#ffffff' }).setOrigin(0.5);
     const stats = this.add.text(0, 16, [`${item.damage} dégâts`, `${item.cooldown} s`, extra].filter(Boolean).join(' · '), { fontSize: '16px', color: '#c9c5da' }).setOrigin(0.5);
     const card = this.add.container(x, y, [background, name, stats]);
     return card.setSize(SLOT_WIDTH, SLOT_HEIGHT);

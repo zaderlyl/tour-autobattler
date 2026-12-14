@@ -1,4 +1,5 @@
 import { ITEMS, createItem } from '../data/items.js';
+import { findCopies, fuse } from './fusion.js';
 
 export const SHOP_SIZE = 7;
 export const STARTING_GOLD = 45;
@@ -57,17 +58,24 @@ export default class Shop {
     return true;
   }
 
-  canBuy(index, inventory) {
+  // Il faut une place libre, sauf si l'achat complète une fusion
+  canBuy(index, tower, inventory) {
     const item = this.offers[index];
-    return Boolean(item) && item.price <= this.gold && inventory.includes(null);
+    if (!item || item.price > this.gold) return false;
+    return inventory.includes(null) || findCopies([tower, inventory], item).length >= 2;
   }
 
-  // L'objet acheté va dans la première place libre de l'inventaire
-  buy(index, inventory) {
-    if (!this.canBuy(index, inventory)) return false;
+  // L'objet acheté va dans l'inventaire, puis fusionne si possible
+  buy(index, tower, inventory) {
+    if (!this.canBuy(index, tower, inventory)) return false;
     const item = this.offers[index];
     this.gold -= item.price;
-    inventory[inventory.indexOf(null)] = item;
+    const free = inventory.indexOf(null);
+    // Sans place libre, l'achat passe par une place en plus, vidée par la fusion
+    inventory[free === -1 ? inventory.length : free] = item;
+    const size = free === -1 ? inventory.length - 1 : inventory.length;
+    fuse([tower, inventory], item);
+    inventory.length = size;
     this.offers[index] = null;
     return true;
   }
