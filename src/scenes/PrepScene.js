@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { TOWER_SIZE } from '../entities/Tower.js';
 import Shop from '../entities/Shop.js';
+import { generateOpponent } from '../entities/opponent.js';
 import Run, { TROPHIES_TO_WIN, START_HEARTS } from '../entities/Run.js';
 
 const INVENTORY_SIZE = 8;
@@ -73,6 +74,7 @@ export default class PrepScene extends Phaser.Scene {
     this.scene.sleep();
     this.scene.launch('GameScene', {
       playerItems: [...this.zones.tower],
+      enemyItems: generateOpponent(this.run.day),
       onEnd: (won) => {
         this.run.finishDay(won);
         this.drawCards();

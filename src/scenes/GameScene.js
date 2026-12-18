@@ -1,7 +1,6 @@
 import Phaser from 'phaser';
 import Battle from '../entities/Battle.js';
 import Tower, { TOWER_SIZE } from '../entities/Tower.js';
-import { createItem } from '../data/items.js';
 
 const SLOT_WIDTH = 260;
 const SLOT_HEIGHT = 70;
@@ -13,16 +12,16 @@ export default class GameScene extends Phaser.Scene {
     super('GameScene');
   }
 
-  // data : les objets du joueur (places vides comprises) et la fonction appelée en fin de combat
+  // data : les objets des deux tours (places vides comprises) et la fonction appelée en fin de combat
   init(data) {
     this.playerItems = data.playerItems;
+    this.enemyItems = data.enemyItems;
     this.onEnd = data.onEnd;
   }
 
   create() {
-    // Adversaire fixe, en attendant les adversaires générés
     const player = new Tower('Joueur', this.playerItems);
-    const enemy = new Tower('Adversaire', ['club', 'club', 'dagger'].map(createItem));
+    const enemy = new Tower('Adversaire', this.enemyItems);
     this.battle = new Battle(player, enemy);
     this.views = new Map();
 
@@ -38,7 +37,7 @@ export default class GameScene extends Phaser.Scene {
       const item = tower.items[i];
       if (!item) continue;
       slot.setFillStyle(color, 0.35);
-      this.add.text(x, y - 8, `${item.name}  ${item.damage}`, { fontSize: '22px', color: '#ffffff' }).setOrigin(0.5);
+      this.add.text(x, y - 8, `${item.name} ${'★'.repeat(item.stars)}  ${item.damage}`, { fontSize: '22px', color: '#ffffff' }).setOrigin(0.5);
       const bar = this.add.rectangle(x - SLOT_WIDTH / 2 + 10, y + 22, SLOT_WIDTH - 20, 6, 0xffffff).setOrigin(0, 0.5);
       bar.scaleX = 0;
       this.views.set(item, { slot, bar, color });
