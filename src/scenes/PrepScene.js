@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { TOWER_SIZE } from '../entities/Tower.js';
 import Shop from '../entities/Shop.js';
+import Run from '../entities/Run.js';
 
 const INVENTORY_SIZE = 8;
 const INVENTORY_COLUMNS = 2;
@@ -19,6 +20,7 @@ export default class PrepScene extends Phaser.Scene {
 
   create() {
     this.shop = new Shop();
+    this.run = new Run(this.shop);
     this.zones = {
       tower: Array(TOWER_SIZE).fill(null),
       inventory: Array(INVENTORY_SIZE).fill(null),
@@ -27,6 +29,7 @@ export default class PrepScene extends Phaser.Scene {
     this.cards = [];
 
     this.goldText = this.add.text(640, 40, '', { fontSize: '32px', color: '#ffd166' }).setOrigin(0.5);
+    this.infoText = this.add.text(640, 72, '', { fontSize: '20px', color: '#c9c5da' }).setOrigin(0.5);
     this.addTitle(SHOP_X, 'Boutique');
 
     this.addTitle(TOWER_X, 'Tour');
@@ -46,6 +49,10 @@ export default class PrepScene extends Phaser.Scene {
     this.rerollButton = this.addButton(SHOP_X - 68, 696, () => this.shop.reroll());
     this.freezeButton = this.addButton(SHOP_X + 68, 696, () => this.shop.toggleFreeze());
 
+    this.xpButton = this.addButton(INVENTORY_X - 138, 676, () => this.run.buyXp(), 260);
+    // Le résultat du combat n'est pas encore branché : on compte une victoire
+    this.nextDayButton = this.addButton(INVENTORY_X + 138, 676, () => this.run.endDay(true), 260);
+
     this.sellArea = this.add.rectangle(INVENTORY_X, 605, SLOT_WIDTH * 2 + SLOT_GAP, SLOT_HEIGHT).setStrokeStyle(2, 0xa0525a);
     this.add.text(INVENTORY_X, 605, 'Vendre : glisser un objet ici (moitié du prix)', { fontSize: '18px', color: '#e0a0a6' }).setOrigin(0.5);
 
@@ -59,8 +66,8 @@ export default class PrepScene extends Phaser.Scene {
     this.add.text(x, 100, text, { fontSize: '32px', color: '#ffffff' }).setOrigin(0.5);
   }
 
-  addButton(x, y, action) {
-    const button = this.add.text(x, y, '', { fontSize: '18px', color: '#ffffff', backgroundColor: '#4a4560', fixedWidth: 128, align: 'center', padding: { y: 8 } }).setOrigin(0.5);
+  addButton(x, y, action, width = 128) {
+    const button = this.add.text(x, y, '', { fontSize: '18px', color: '#ffffff', backgroundColor: '#4a4560', fixedWidth: width, align: 'center', padding: { y: 8 } }).setOrigin(0.5);
     button.setInteractive({ useHandCursor: true });
     button.on('pointerdown', () => {
       action();
@@ -86,6 +93,10 @@ export default class PrepScene extends Phaser.Scene {
       if (item) this.cards.push(this.createOffer(i, item));
     });
     this.goldText.setText(`Or : ${this.shop.gold}`);
+    const { day, level, xp } = this.run;
+    this.infoText.setText(`Jour ${day} · Niveau ${level} · XP ${xp}/${this.run.xpToNext()} · Revenu ${this.run.income()} or`);
+    this.xpButton.setText('Acheter 4 XP (4 or)').setAlpha(this.run.canBuyXp() ? 1 : 0.4);
+    this.nextDayButton.setText('Jour suivant');
     this.rerollButton.setText(`Relancer ${this.shop.rerollCost()}`).setAlpha(this.shop.canReroll() ? 1 : 0.4);
     this.freezeButton.setText(this.shop.frozen ? 'Dégeler' : 'Geler');
   }

@@ -45,6 +45,12 @@ export default class Shop {
     this.frozen = !this.frozen;
   }
 
+  // Nouveau jour : la boutique gelée est conservée, sinon elle est renouvelée
+  newDay() {
+    this.rerolls = 0;
+    if (!this.frozen) this.offers = this.drawOffers();
+  }
+
   sellPrice(item) {
     return Math.floor(item.price / 2);
   }
