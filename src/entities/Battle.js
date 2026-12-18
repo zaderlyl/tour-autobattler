@@ -10,7 +10,7 @@ export default class Battle {
     this.pending = 0;
     this.winner = null;
     this.timers = new Map();
-    for (const item of [...player.items, ...enemy.items]) this.timers.set(item, 0);
+    for (const item of [...player.items, ...enemy.items].filter(Boolean)) this.timers.set(item, 0);
   }
 
   // Avance le combat et renvoie la liste des coups portés
@@ -34,7 +34,7 @@ export default class Battle {
   }
 
   attack(source, target, hits) {
-    for (const item of source.items) {
+    for (const item of source.items.filter(Boolean)) {
       const timer = this.timers.get(item) + STEP_MS;
       if (timer < Math.round(item.cooldown * 1000)) {
         this.timers.set(item, timer);

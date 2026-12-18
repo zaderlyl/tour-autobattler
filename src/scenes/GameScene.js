@@ -13,9 +13,15 @@ export default class GameScene extends Phaser.Scene {
     super('GameScene');
   }
 
+  // data : les objets du joueur (places vides comprises) et la fonction appelée en fin de combat
+  init(data) {
+    this.playerItems = data.playerItems;
+    this.onEnd = data.onEnd;
+  }
+
   create() {
-    // Deux tours fixes pour tester le combat
-    const player = new Tower('Joueur', ['club', 'dagger', 'bow'].map(createItem));
+    // Adversaire fixe, en attendant les adversaires générés
+    const player = new Tower('Joueur', this.playerItems);
     const enemy = new Tower('Adversaire', ['club', 'club', 'dagger'].map(createItem));
     this.battle = new Battle(player, enemy);
     this.views = new Map();
@@ -54,6 +60,19 @@ export default class GameScene extends Phaser.Scene {
     const { player, enemy, winner } = this.battle;
     this.playerHp.setText(`${player.name} : ${player.hp} PV`);
     this.enemyHp.setText(`${enemy.name} : ${enemy.hp} PV`);
-    if (winner) this.resultText.setText(`${winner.name}\ngagne !`).setAlign('center');
+    if (winner && !this.finished) this.finish(winner === player);
+  }
+
+  // Affiche le résultat, puis rend la main à la préparation
+  finish(won) {
+    this.finished = true;
+    this.resultText.setText(won ? 'Victoire !' : 'Défaite').setAlign('center');
+    const button = this.add.text(640, 440, 'Continuer', { fontSize: '28px', color: '#ffffff', backgroundColor: '#4a4560', padding: { x: 24, y: 10 } }).setOrigin(0.5);
+    button.setInteractive({ useHandCursor: true });
+    button.on('pointerdown', () => {
+      this.scene.stop();
+      this.scene.wake('PrepScene');
+      this.onEnd(won);
+    });
   }
 }

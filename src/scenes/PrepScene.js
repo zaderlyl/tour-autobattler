@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { TOWER_SIZE } from '../entities/Tower.js';
 import Shop from '../entities/Shop.js';
-import Run from '../entities/Run.js';
+import Run, { TROPHIES_TO_WIN, START_HEARTS } from '../entities/Run.js';
 
 const INVENTORY_SIZE = 8;
 const INVENTORY_COLUMNS = 2;
@@ -29,6 +29,7 @@ export default class PrepScene extends Phaser.Scene {
     this.cards = [];
 
     this.goldText = this.add.text(640, 40, '', { fontSize: '32px', color: '#ffd166' }).setOrigin(0.5);
+    this.scoreText = this.add.text(20, 20, '', { fontSize: '20px', color: '#c9c5da', lineSpacing: 6 });
     this.infoText = this.add.text(640, 72, '', { fontSize: '20px', color: '#c9c5da' }).setOrigin(0.5);
     this.addTitle(SHOP_X, 'Boutique');
 
@@ -50,8 +51,8 @@ export default class PrepScene extends Phaser.Scene {
     this.freezeButton = this.addButton(SHOP_X + 68, 696, () => this.shop.toggleFreeze());
 
     this.xpButton = this.addButton(INVENTORY_X - 138, 676, () => this.run.buyXp(), 260);
-    // Le résultat du combat n'est pas encore branché : on compte une victoire
-    this.nextDayButton = this.addButton(INVENTORY_X + 138, 676, () => this.run.endDay(true), 260);
+    this.fightButton = this.addButton(INVENTORY_X + 138, 676, () => this.startCombat(), 260);
+    this.addEndScreen();
 
     this.sellArea = this.add.rectangle(INVENTORY_X, 605, SLOT_WIDTH * 2 + SLOT_GAP, SLOT_HEIGHT).setStrokeStyle(2, 0xa0525a);
     this.add.text(INVENTORY_X, 605, 'Vendre : glisser un objet ici (moitié du prix)', { fontSize: '18px', color: '#e0a0a6' }).setOrigin(0.5);
@@ -64,6 +65,35 @@ export default class PrepScene extends Phaser.Scene {
 
   addTitle(x, text) {
     this.add.text(x, 100, text, { fontSize: '32px', color: '#ffffff' }).setOrigin(0.5);
+  }
+
+  // Lance le combat ; la préparation est mise en veille jusqu'au résultat
+  startCombat() {
+    if (this.run.status !== 'playing') return;
+    this.scene.sleep();
+    this.scene.launch('GameScene', {
+      playerItems: [...this.zones.tower],
+      onEnd: (won) => {
+        this.run.finishDay(won);
+        this.drawCards();
+      },
+    });
+  }
+
+  // Écran de fin de partie, caché tant que la partie continue
+  addEndScreen() {
+    const veil = this.add.rectangle(640, 360, 1280, 720, 0x000000, 0.8).setInteractive();
+    this.endText = this.add.text(640, 320, '', { fontSize: '56px', color: '#ffd966' }).setOrigin(0.5);
+    const restart = this.add.text(640, 430, 'Nouvelle partie', { fontSize: '28px', color: '#ffffff', backgroundColor: '#4a4560', padding: { x: 24, y: 10 } }).setOrigin(0.5);
+    restart.setInteractive({ useHandCursor: true });
+    restart.on('pointerdown', () => this.scene.restart());
+    this.endScreen = this.add.container(0, 0, [veil, this.endText, restart]).setDepth(10).setVisible(false);
+  }
+
+  showEndScreen() {
+    const { status } = this.run;
+    this.endScreen.setVisible(status !== 'playing');
+    this.endText.setText(status === 'won' ? 'Partie gagnée !' : 'Partie perdue');
   }
 
   addButton(x, y, action, width = 128) {
@@ -96,7 +126,9 @@ export default class PrepScene extends Phaser.Scene {
     const { day, level, xp } = this.run;
     this.infoText.setText(`Jour ${day} · Niveau ${level} · XP ${xp}/${this.run.xpToNext()} · Revenu ${this.run.income()} or`);
     this.xpButton.setText('Acheter 4 XP (4 or)').setAlpha(this.run.canBuyXp() ? 1 : 0.4);
-    this.nextDayButton.setText('Jour suivant');
+    this.fightButton.setText('Combattre');
+    this.scoreText.setText(`Trophées ${this.run.trophies}/${TROPHIES_TO_WIN}\nCœurs ${this.run.hearts}/${START_HEARTS}`);
+    this.showEndScreen();
     this.rerollButton.setText(`Relancer ${this.shop.rerollCost()}`).setAlpha(this.shop.canReroll() ? 1 : 0.4);
     this.freezeButton.setText(this.shop.frozen ? 'Dégeler' : 'Geler');
   }
