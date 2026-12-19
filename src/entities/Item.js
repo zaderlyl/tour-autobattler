@@ -6,8 +6,9 @@ const ARROWS = { above: '↑', below: '↓' };
 
 // Un objet de la tour : il frappe tout seul à chaque fin de recharge.
 export default class Item {
-  constructor({ id, name, damage = 0, burn = 0, poison = 0, shield = 0, aura = null, cooldown, price }) {
+  constructor({ id, family, name, damage = 0, burn = 0, poison = 0, shield = 0, aura = null, cooldown, price }) {
     this.id = id;
+    this.family = family;
     this.name = name;
     this.damage = damage;
     this.burn = burn; // charges de brûlure posées sur l'adversaire

@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { TOWER_SIZE } from '../entities/Tower.js';
 import Shop from '../entities/Shop.js';
+import { FAMILIES } from '../data/items.js';
 import { generateOpponent } from '../entities/opponent.js';
 import Run, { TROPHIES_TO_WIN, START_HEARTS } from '../entities/Run.js';
 
@@ -35,6 +36,10 @@ export default class PrepScene extends Phaser.Scene {
     this.addTitle(SHOP_X, 'Boutique');
 
     this.addTitle(TOWER_X, 'Tour');
+    // Légende des couleurs de famille
+    Object.values(FAMILIES).forEach(({ name, color }, i) => {
+      this.add.text(1040 + i * 80, 30, name, { fontSize: '16px', color: '#ffffff', backgroundColor: `#${color.toString(16)}`, padding: { x: 6, y: 4 } }).setOrigin(0.5);
+    });
     for (let i = 0; i < TOWER_SIZE; i += 1) {
       // La première place est en bas de la tour
       this.addSlot('tower', i, TOWER_X, 640 - i * (SLOT_HEIGHT + SLOT_GAP));
@@ -148,9 +153,11 @@ export default class PrepScene extends Phaser.Scene {
   }
 
   createItemView(x, y, item, extra) {
-    const background = this.add.rectangle(0, 0, SLOT_WIDTH, SLOT_HEIGHT, 0x34466b);
+    const background = this.add.rectangle(0, 0, SLOT_WIDTH, SLOT_HEIGHT, FAMILIES[item.family].color);
     const name = this.add.text(0, -12, `${item.name} ${'★'.repeat(item.stars)}`.trim(), { fontSize: '22px', color: '#ffffff' }).setOrigin(0.5);
     const stats = this.add.text(0, 16, [item.effectText(), item.cooldown && `${item.cooldown} s`, extra].filter(Boolean).join(' · '), { fontSize: '16px', color: '#c9c5da' }).setOrigin(0.5);
+    // Les descriptions longues sont réduites pour tenir dans la carte
+    stats.setScale(Math.min(1, (SLOT_WIDTH - 12) / stats.width));
     const card = this.add.container(x, y, [background, name, stats]);
     return card.setSize(SLOT_WIDTH, SLOT_HEIGHT);
   }

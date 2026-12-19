@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import Battle from '../entities/Battle.js';
+import { FAMILIES } from '../data/items.js';
 import Tower, { TOWER_SIZE } from '../entities/Tower.js';
 
 const SLOT_WIDTH = 260;
@@ -37,6 +38,7 @@ export default class GameScene extends Phaser.Scene {
       const item = tower.items[i];
       if (!item) continue;
       slot.setFillStyle(color, 0.35);
+      this.add.rectangle(x - SLOT_WIDTH / 2 + 5, y, 10, SLOT_HEIGHT, FAMILIES[item.family].color);
       this.add.text(x, y - 14, `${item.name} ${'★'.repeat(item.stars)}`, { fontSize: '22px', color: '#ffffff' }).setOrigin(0.5);
       this.add.text(x, y + 8, item.effectText(this.battle.stats.get(item)), { fontSize: '15px', color: '#c9c5da' }).setOrigin(0.5);
       const bar = this.add.rectangle(x - SLOT_WIDTH / 2 + 10, y + 26, SLOT_WIDTH - 20, 6, 0xffffff).setOrigin(0, 0.5);
