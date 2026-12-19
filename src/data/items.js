@@ -9,18 +9,18 @@ export const FAMILIES = {
 // Les 20 objets. Un objet sans recharge est passif : il renforce ses voisins dans la tour.
 export const ITEMS = Object.fromEntries([
   // Flamme
-  { id: 'ember', family: 'flame', name: 'Braise', burn: 2, cooldown: 1.5, price: 10 },
-  { id: 'torch', family: 'flame', name: 'Torche', burn: 5, cooldown: 3, price: 20 },
-  { id: 'fire_bow', family: 'flame', name: 'Arc ardent', damage: 10, burn: 3, cooldown: 3, price: 20 },
-  { id: 'ash_blade', family: 'flame', name: 'Lame de cendre', damage: 18, burn: 2, cooldown: 2.8, price: 20 },
-  { id: 'brazier', family: 'flame', name: 'Brasero', aura: { sides: ['above'], stat: 'burn', amount: 2 }, price: 15 },
+  { id: 'ember', family: 'flame', name: 'Braise', burn: 1, cooldown: 2, price: 10 },
+  { id: 'torch', family: 'flame', name: 'Torche', burn: 3, cooldown: 3, price: 20 },
+  { id: 'fire_bow', family: 'flame', name: 'Arc ardent', damage: 10, burn: 1, cooldown: 3, price: 20 },
+  { id: 'ash_blade', family: 'flame', name: 'Lame de cendre', damage: 18, burn: 1, cooldown: 2.8, price: 20 },
+  { id: 'brazier', family: 'flame', name: 'Brasero', aura: { sides: ['above'], stat: 'burn', amount: 1 }, price: 15 },
   { id: 'bellows', family: 'flame', name: 'Soufflet', aura: { sides: ['above', 'below'], stat: 'burn', amount: 1 }, price: 25 },
-  { id: 'phoenix', family: 'flame', name: 'Phénix de poche', burn: 10, shield: 10, cooldown: 5, price: 30 },
+  { id: 'phoenix', family: 'flame', name: 'Phénix de poche', burn: 5, shield: 10, cooldown: 5, price: 30 },
   // Venin
-  { id: 'dart', family: 'venom', name: 'Fléchette', damage: 5, poison: 1, cooldown: 3, price: 15 },
+  { id: 'dart', family: 'venom', name: 'Fléchette', damage: 5, poison: 1, cooldown: 2, price: 15 },
   { id: 'fang', family: 'venom', name: 'Croc venimeux', poison: 1, cooldown: 2.5, price: 20 },
-  { id: 'toad', family: 'venom', name: 'Crapaud buffle', poison: 1, shield: 8, cooldown: 3.5, price: 20 },
-  { id: 'spider', family: 'venom', name: 'Araignée en bocal', poison: 2, cooldown: 4.5, price: 25 },
+  { id: 'toad', family: 'venom', name: 'Crapaud buffle', poison: 1, shield: 14, cooldown: 3, price: 20 },
+  { id: 'spider', family: 'venom', name: 'Araignée en bocal', poison: 2, cooldown: 4, price: 25 },
   { id: 'gall_flask', family: 'venom', name: 'Gourde de fiel', aura: { sides: ['below'], stat: 'poison', amount: 1 }, price: 20 },
   { id: 'alembic', family: 'venom', name: 'Alambic', aura: { sides: ['above', 'below'], stat: 'poison', amount: 1 }, price: 30 },
   // Acier
