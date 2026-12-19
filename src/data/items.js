@@ -5,6 +5,9 @@ export const ITEMS = {
   club: { id: 'club', name: 'Gourdin', damage: 25, cooldown: 3.2, price: 20 },
   dagger: { id: 'dagger', name: 'Dague', damage: 8, cooldown: 1.2, price: 10 },
   bow: { id: 'bow', name: 'Arc', damage: 18, cooldown: 2.4, price: 15 },
+  torch: { id: 'torch', name: 'Torche', burn: 6, cooldown: 3, price: 20 },
+  fang: { id: 'fang', name: 'Croc venimeux', poison: 1, cooldown: 2.5, price: 20 },
+  buckler: { id: 'buckler', name: 'Targe', shield: 25, cooldown: 3, price: 15 },
 };
 
 // Chaque appel renvoie un nouvel exemplaire de l'objet

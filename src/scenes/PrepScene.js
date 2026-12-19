@@ -150,7 +150,7 @@ export default class PrepScene extends Phaser.Scene {
   createItemView(x, y, item, extra) {
     const background = this.add.rectangle(0, 0, SLOT_WIDTH, SLOT_HEIGHT, 0x34466b);
     const name = this.add.text(0, -12, `${item.name} ${'★'.repeat(item.stars)}`.trim(), { fontSize: '22px', color: '#ffffff' }).setOrigin(0.5);
-    const stats = this.add.text(0, 16, [`${item.damage} dégâts`, `${item.cooldown} s`, extra].filter(Boolean).join(' · '), { fontSize: '16px', color: '#c9c5da' }).setOrigin(0.5);
+    const stats = this.add.text(0, 16, [item.effectText(), `${item.cooldown} s`, extra].filter(Boolean).join(' · '), { fontSize: '16px', color: '#c9c5da' }).setOrigin(0.5);
     const card = this.add.container(x, y, [background, name, stats]);
     return card.setSize(SLOT_WIDTH, SLOT_HEIGHT);
   }

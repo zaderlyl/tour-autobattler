@@ -37,12 +37,13 @@ export default class GameScene extends Phaser.Scene {
       const item = tower.items[i];
       if (!item) continue;
       slot.setFillStyle(color, 0.35);
-      this.add.text(x, y - 8, `${item.name} ${'★'.repeat(item.stars)}  ${item.damage}`, { fontSize: '22px', color: '#ffffff' }).setOrigin(0.5);
-      const bar = this.add.rectangle(x - SLOT_WIDTH / 2 + 10, y + 22, SLOT_WIDTH - 20, 6, 0xffffff).setOrigin(0, 0.5);
+      this.add.text(x, y - 14, `${item.name} ${'★'.repeat(item.stars)}`, { fontSize: '22px', color: '#ffffff' }).setOrigin(0.5);
+      this.add.text(x, y + 8, item.effectText(), { fontSize: '15px', color: '#c9c5da' }).setOrigin(0.5);
+      const bar = this.add.rectangle(x - SLOT_WIDTH / 2 + 10, y + 26, SLOT_WIDTH - 20, 6, 0xffffff).setOrigin(0, 0.5);
       bar.scaleX = 0;
       this.views.set(item, { slot, bar, color });
     }
-    return this.add.text(x, 100, '', { fontSize: '28px', color: '#ffffff' }).setOrigin(0.5);
+    return this.add.text(x, 100, '', { fontSize: '24px', color: '#ffffff', align: 'center' }).setOrigin(0.5);
   }
 
   update(time, delta) {
@@ -57,9 +58,13 @@ export default class GameScene extends Phaser.Scene {
     for (const [item, { bar }] of this.views) bar.scaleX = this.battle.progress(item);
 
     const { player, enemy, winner } = this.battle;
-    this.playerHp.setText(`${player.name} : ${player.hp} PV`);
-    this.enemyHp.setText(`${enemy.name} : ${enemy.hp} PV`);
+    this.playerHp.setText(this.statusText(player));
+    this.enemyHp.setText(this.statusText(enemy));
     if (winner && !this.finished) this.finish(winner === player);
+  }
+
+  statusText({ name, hp, shield, burn, poison }) {
+    return `${name} : ${hp} PV\nBouclier ${shield} · Brûlure ${burn} · Poison ${poison}`;
   }
 
   // Affiche le résultat, puis rend la main à la préparation

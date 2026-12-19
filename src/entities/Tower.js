@@ -8,5 +8,8 @@ export default class Tower {
     this.items = items.slice(0, TOWER_SIZE);
     this.maxHp = TOWER_HP;
     this.hp = TOWER_HP;
+    this.shield = 0;
+    this.burn = 0;
+    this.poison = 0;
   }
 }
