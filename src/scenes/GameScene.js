@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import Battle from '../entities/Battle.js';
 import { FAMILIES } from '../data/items.js';
 import { addBackground, iconKey } from '../data/images.js';
+import { BUTTON_STYLE, addFrame, addPanel } from './theme.js';
 import Tower, { TOWER_SIZE } from '../entities/Tower.js';
 
 const SLOT_WIDTH = 260;
@@ -40,7 +41,9 @@ export default class GameScene extends Phaser.Scene {
   drawTower(tower, x, color) {
     for (let i = 0; i < TOWER_SIZE; i += 1) {
       const y = BOTTOM_Y - i * (SLOT_HEIGHT + SLOT_GAP);
-      const slot = this.add.rectangle(x, y, SLOT_WIDTH, SLOT_HEIGHT).setStrokeStyle(2, 0x555066);
+      addPanel(this, x, y, SLOT_WIDTH, SLOT_HEIGHT);
+      // Calque de couleur du camp, qui s'allume quand l'objet frappe
+      const slot = this.add.rectangle(x, y, SLOT_WIDTH - 4, SLOT_HEIGHT - 4).setFillStyle(color, 0);
       const item = tower.items[i];
       if (!item) continue;
       slot.setFillStyle(color, 0.35);
@@ -81,7 +84,8 @@ export default class GameScene extends Phaser.Scene {
   finish(won) {
     this.finished = true;
     this.resultText.setText(won ? 'Victoire !' : 'Défaite').setAlign('center');
-    const button = this.add.text(640, 440, 'Continuer', { fontSize: '28px', color: '#ffffff', backgroundColor: '#4a4560', padding: { x: 24, y: 10 } }).setOrigin(0.5);
+    const button = this.add.text(640, 440, 'Continuer', { ...BUTTON_STYLE, fontSize: '28px', padding: { x: 24, y: 10 } }).setOrigin(0.5);
+    addFrame(this, button);
     button.setInteractive({ useHandCursor: true });
     button.on('pointerdown', () => {
       this.scene.stop();

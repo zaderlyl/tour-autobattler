@@ -3,6 +3,7 @@ import { TOWER_SIZE } from '../entities/Tower.js';
 import Shop from '../entities/Shop.js';
 import { FAMILIES } from '../data/items.js';
 import { addBackground, iconKey, preloadImages } from '../data/images.js';
+import { BRASS, BUTTON_STYLE, addFrame, addPanel } from './theme.js';
 import { generateOpponent } from '../entities/opponent.js';
 import Run, { TROPHIES_TO_WIN, START_HEARTS } from '../entities/Run.js';
 
@@ -70,7 +71,7 @@ export default class PrepScene extends Phaser.Scene {
     this.fightButton = this.addButton(INVENTORY_X + 138, 676, () => this.startCombat(), 260);
     this.addEndScreen();
 
-    this.sellArea = this.add.rectangle(INVENTORY_X, 605, SLOT_WIDTH * 2 + SLOT_GAP, SLOT_HEIGHT).setStrokeStyle(2, 0xa0525a);
+    this.sellArea = addPanel(this, INVENTORY_X, 605, SLOT_WIDTH * 2 + SLOT_GAP, SLOT_HEIGHT, 0xa0525a);
     this.add.text(INVENTORY_X, 605, 'Vendre : glisser un objet ici (moitié du prix)', { fontSize: '18px', color: '#e0a0a6' }).setOrigin(0.5);
 
     this.input.on('dragstart', (pointer, card) => this.children.bringToTop(card));
@@ -101,10 +102,10 @@ export default class PrepScene extends Phaser.Scene {
   addEndScreen() {
     const veil = this.add.rectangle(640, 360, 1280, 720, 0x000000, 0.8).setInteractive();
     this.endText = this.add.text(640, 320, '', { fontSize: '56px', color: '#ffd966' }).setOrigin(0.5);
-    const restart = this.add.text(640, 430, 'Nouvelle partie', { fontSize: '28px', color: '#ffffff', backgroundColor: '#4a4560', padding: { x: 24, y: 10 } }).setOrigin(0.5);
+    const restart = this.add.text(640, 430, 'Nouvelle partie', { ...BUTTON_STYLE, fontSize: '28px', padding: { x: 24, y: 10 } }).setOrigin(0.5);
     restart.setInteractive({ useHandCursor: true });
     restart.on('pointerdown', () => this.scene.restart());
-    this.endScreen = this.add.container(0, 0, [veil, this.endText, restart]).setDepth(10).setVisible(false);
+    this.endScreen = this.add.container(0, 0, [veil, this.endText, restart, addFrame(this, restart)]).setDepth(10).setVisible(false);
   }
 
   showEndScreen() {
@@ -114,7 +115,8 @@ export default class PrepScene extends Phaser.Scene {
   }
 
   addButton(x, y, action, width = 128) {
-    const button = this.add.text(x, y, '', { fontSize: '18px', color: '#ffffff', backgroundColor: '#4a4560', fixedWidth: width, align: 'center', padding: { y: 8 } }).setOrigin(0.5);
+    const button = this.add.text(x, y, '', { ...BUTTON_STYLE, fixedWidth: width }).setOrigin(0.5);
+    addFrame(this, button);
     button.setInteractive({ useHandCursor: true });
     button.on('pointerdown', () => {
       action();
@@ -124,7 +126,7 @@ export default class PrepScene extends Phaser.Scene {
   }
 
   addSlot(zone, index, x, y) {
-    const area = this.add.rectangle(x, y, SLOT_WIDTH, SLOT_HEIGHT).setStrokeStyle(2, 0x555066);
+    const area = addPanel(this, x, y, SLOT_WIDTH, SLOT_HEIGHT);
     this.slots.push({ zone, index, x, y, area });
   }
 
@@ -163,7 +165,7 @@ export default class PrepScene extends Phaser.Scene {
   }
 
   createItemView(x, y, item, extra) {
-    const background = this.add.rectangle(0, 0, SLOT_WIDTH, SLOT_HEIGHT, FAMILIES[item.family].color);
+    const background = this.add.rectangle(0, 0, SLOT_WIDTH, SLOT_HEIGHT, FAMILIES[item.family].color).setStrokeStyle(2, BRASS);
     const icon = this.add.image(ICON_SIZE / 2 + 6 - SLOT_WIDTH / 2, 0, iconKey(item.id)).setDisplaySize(ICON_SIZE, ICON_SIZE);
     const name = this.add.text(TEXT_X, -12, `${item.name} ${'★'.repeat(item.stars)}`.trim(), { fontSize: '22px', color: '#ffffff' }).setOrigin(0.5);
     const stats = this.add.text(TEXT_X, 16, [item.effectText(), item.cooldown && `${item.cooldown} s`, extra].filter(Boolean).join(' · '), { fontSize: '16px', color: '#c9c5da' }).setOrigin(0.5);
