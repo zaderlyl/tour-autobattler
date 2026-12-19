@@ -1,7 +1,6 @@
 import Phaser from 'phaser';
 import Battle from '../entities/Battle.js';
 import Tower, { TOWER_SIZE } from '../entities/Tower.js';
-import { createItem } from '../data/items.js';
 
 const SLOT_WIDTH = 260;
 const SLOT_HEIGHT = 70;
@@ -13,10 +12,16 @@ export default class GameScene extends Phaser.Scene {
     super('GameScene');
   }
 
+  // data : les objets des deux tours (places vides comprises) et la fonction appelée en fin de combat
+  init(data) {
+    this.playerItems = data.playerItems;
+    this.enemyItems = data.enemyItems;
+    this.onEnd = data.onEnd;
+  }
+
   create() {
-    // Deux tours fixes pour tester le combat
-    const player = new Tower('Joueur', ['club', 'dagger', 'bow'].map(createItem));
-    const enemy = new Tower('Adversaire', ['club', 'club', 'dagger'].map(createItem));
+    const player = new Tower('Joueur', this.playerItems);
+    const enemy = new Tower('Adversaire', this.enemyItems);
     this.battle = new Battle(player, enemy);
     this.views = new Map();
 
@@ -32,7 +37,7 @@ export default class GameScene extends Phaser.Scene {
       const item = tower.items[i];
       if (!item) continue;
       slot.setFillStyle(color, 0.35);
-      this.add.text(x, y - 8, `${item.name}  ${item.damage}`, { fontSize: '22px', color: '#ffffff' }).setOrigin(0.5);
+      this.add.text(x, y - 8, `${item.name} ${'★'.repeat(item.stars)}  ${item.damage}`, { fontSize: '22px', color: '#ffffff' }).setOrigin(0.5);
       const bar = this.add.rectangle(x - SLOT_WIDTH / 2 + 10, y + 22, SLOT_WIDTH - 20, 6, 0xffffff).setOrigin(0, 0.5);
       bar.scaleX = 0;
       this.views.set(item, { slot, bar, color });
@@ -54,6 +59,19 @@ export default class GameScene extends Phaser.Scene {
     const { player, enemy, winner } = this.battle;
     this.playerHp.setText(`${player.name} : ${player.hp} PV`);
     this.enemyHp.setText(`${enemy.name} : ${enemy.hp} PV`);
-    if (winner) this.resultText.setText(`${winner.name}\ngagne !`).setAlign('center');
+    if (winner && !this.finished) this.finish(winner === player);
+  }
+
+  // Affiche le résultat, puis rend la main à la préparation
+  finish(won) {
+    this.finished = true;
+    this.resultText.setText(won ? 'Victoire !' : 'Défaite').setAlign('center');
+    const button = this.add.text(640, 440, 'Continuer', { fontSize: '28px', color: '#ffffff', backgroundColor: '#4a4560', padding: { x: 24, y: 10 } }).setOrigin(0.5);
+    button.setInteractive({ useHandCursor: true });
+    button.on('pointerdown', () => {
+      this.scene.stop();
+      this.scene.wake('PrepScene');
+      this.onEnd(won);
+    });
   }
 }
