@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { TOWER_SIZE } from '../entities/Tower.js';
 import Shop from '../entities/Shop.js';
 import { FAMILIES } from '../data/items.js';
+import { iconKey, preloadIcons } from '../data/icons.js';
 import { generateOpponent } from '../entities/opponent.js';
 import Run, { TROPHIES_TO_WIN, START_HEARTS } from '../entities/Run.js';
 
@@ -13,11 +14,19 @@ const SLOT_GAP = 10;
 const TOWER_X = 180;
 const SHOP_X = 510;
 const INVENTORY_X = 990;
+const ICON_SIZE = 60;
+// Le texte d'une carte occupe la place à droite de l'icône
+const TEXT_X = ICON_SIZE / 2;
+const TEXT_WIDTH = SLOT_WIDTH - ICON_SIZE - 16;
 
 // Préparation : la tour à gauche, la boutique au centre, l'inventaire à droite
 export default class PrepScene extends Phaser.Scene {
   constructor() {
     super('PrepScene');
+  }
+
+  preload() {
+    preloadIcons(this);
   }
 
   create() {
@@ -154,11 +163,12 @@ export default class PrepScene extends Phaser.Scene {
 
   createItemView(x, y, item, extra) {
     const background = this.add.rectangle(0, 0, SLOT_WIDTH, SLOT_HEIGHT, FAMILIES[item.family].color);
-    const name = this.add.text(0, -12, `${item.name} ${'★'.repeat(item.stars)}`.trim(), { fontSize: '22px', color: '#ffffff' }).setOrigin(0.5);
-    const stats = this.add.text(0, 16, [item.effectText(), item.cooldown && `${item.cooldown} s`, extra].filter(Boolean).join(' · '), { fontSize: '16px', color: '#c9c5da' }).setOrigin(0.5);
+    const icon = this.add.image(ICON_SIZE / 2 + 6 - SLOT_WIDTH / 2, 0, iconKey(item.id)).setDisplaySize(ICON_SIZE, ICON_SIZE);
+    const name = this.add.text(TEXT_X, -12, `${item.name} ${'★'.repeat(item.stars)}`.trim(), { fontSize: '22px', color: '#ffffff' }).setOrigin(0.5);
+    const stats = this.add.text(TEXT_X, 16, [item.effectText(), item.cooldown && `${item.cooldown} s`, extra].filter(Boolean).join(' · '), { fontSize: '16px', color: '#c9c5da' }).setOrigin(0.5);
     // Les descriptions longues sont réduites pour tenir dans la carte
-    stats.setScale(Math.min(1, (SLOT_WIDTH - 12) / stats.width));
-    const card = this.add.container(x, y, [background, name, stats]);
+    for (const text of [name, stats]) text.setScale(Math.min(1, TEXT_WIDTH / text.width));
+    const card = this.add.container(x, y, [background, icon, name, stats]);
     return card.setSize(SLOT_WIDTH, SLOT_HEIGHT);
   }
 
