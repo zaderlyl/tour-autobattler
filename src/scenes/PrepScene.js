@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { TOWER_SIZE } from '../entities/Tower.js';
 import Shop from '../entities/Shop.js';
 import { FAMILIES } from '../data/items.js';
-import { iconKey, preloadIcons } from '../data/icons.js';
+import { addBackground, iconKey, preloadImages } from '../data/images.js';
 import { generateOpponent } from '../entities/opponent.js';
 import Run, { TROPHIES_TO_WIN, START_HEARTS } from '../entities/Run.js';
 
@@ -26,10 +26,11 @@ export default class PrepScene extends Phaser.Scene {
   }
 
   preload() {
-    preloadIcons(this);
+    preloadImages(this);
   }
 
   create() {
+    addBackground(this);
     this.shop = new Shop();
     this.run = new Run(this.shop);
     this.zones = {

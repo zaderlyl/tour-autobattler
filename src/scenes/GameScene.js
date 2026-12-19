@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import Battle from '../entities/Battle.js';
 import { FAMILIES } from '../data/items.js';
-import { iconKey } from '../data/icons.js';
+import { addBackground, iconKey } from '../data/images.js';
 import Tower, { TOWER_SIZE } from '../entities/Tower.js';
 
 const SLOT_WIDTH = 260;
@@ -26,6 +26,7 @@ export default class GameScene extends Phaser.Scene {
   }
 
   create() {
+    addBackground(this);
     const player = new Tower('Joueur', this.playerItems);
     const enemy = new Tower('Adversaire', this.enemyItems);
     this.battle = new Battle(player, enemy);
