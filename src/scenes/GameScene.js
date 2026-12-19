@@ -1,12 +1,18 @@
 import Phaser from 'phaser';
 import Battle from '../entities/Battle.js';
 import { FAMILIES } from '../data/items.js';
+import { addBackground, iconKey } from '../data/images.js';
+import { BUTTON_STYLE, addFrame, addPanel } from './theme.js';
 import Tower, { TOWER_SIZE } from '../entities/Tower.js';
 
 const SLOT_WIDTH = 260;
 const SLOT_HEIGHT = 70;
 const SLOT_GAP = 10;
 const BOTTOM_Y = 640;
+const ICON_SIZE = 54;
+// Le texte et la barre occupent la place à droite de l'icône
+const TEXT_OFFSET = 30;
+const TEXT_WIDTH = SLOT_WIDTH - ICON_SIZE - 24;
 
 export default class GameScene extends Phaser.Scene {
   constructor() {
@@ -21,6 +27,7 @@ export default class GameScene extends Phaser.Scene {
   }
 
   create() {
+    addBackground(this);
     const player = new Tower('Joueur', this.playerItems);
     const enemy = new Tower('Adversaire', this.enemyItems);
     this.battle = new Battle(player, enemy);
@@ -34,14 +41,18 @@ export default class GameScene extends Phaser.Scene {
   drawTower(tower, x, color) {
     for (let i = 0; i < TOWER_SIZE; i += 1) {
       const y = BOTTOM_Y - i * (SLOT_HEIGHT + SLOT_GAP);
-      const slot = this.add.rectangle(x, y, SLOT_WIDTH, SLOT_HEIGHT).setStrokeStyle(2, 0x555066);
+      addPanel(this, x, y, SLOT_WIDTH, SLOT_HEIGHT);
+      // Calque de couleur du camp, qui s'allume quand l'objet frappe
+      const slot = this.add.rectangle(x, y, SLOT_WIDTH - 4, SLOT_HEIGHT - 4).setFillStyle(color, 0);
       const item = tower.items[i];
       if (!item) continue;
       slot.setFillStyle(color, 0.35);
       this.add.rectangle(x - SLOT_WIDTH / 2 + 5, y, 10, SLOT_HEIGHT, FAMILIES[item.family].color);
-      this.add.text(x, y - 14, `${item.name} ${'★'.repeat(item.stars)}`, { fontSize: '22px', color: '#ffffff' }).setOrigin(0.5);
-      this.add.text(x, y + 8, item.effectText(this.battle.stats.get(item)), { fontSize: '15px', color: '#c9c5da' }).setOrigin(0.5);
-      const bar = this.add.rectangle(x - SLOT_WIDTH / 2 + 10, y + 26, SLOT_WIDTH - 20, 6, 0xffffff).setOrigin(0, 0.5);
+      this.add.image(x - SLOT_WIDTH / 2 + 12 + ICON_SIZE / 2, y, iconKey(item.id)).setDisplaySize(ICON_SIZE, ICON_SIZE);
+      const name = this.add.text(x + TEXT_OFFSET, y - 14, `${item.name} ${'★'.repeat(item.stars)}`.trim(), { fontSize: '22px', color: '#ffffff' }).setOrigin(0.5);
+      const stats = this.add.text(x + TEXT_OFFSET, y + 8, item.effectText(this.battle.stats.get(item)), { fontSize: '15px', color: '#c9c5da' }).setOrigin(0.5);
+      for (const text of [name, stats]) text.setScale(Math.min(1, TEXT_WIDTH / text.width));
+      const bar = this.add.rectangle(x + TEXT_OFFSET - TEXT_WIDTH / 2, y + 26, TEXT_WIDTH, 6, 0xffffff).setOrigin(0, 0.5);
       bar.scaleX = 0;
       this.views.set(item, { slot, bar, color });
     }
@@ -73,7 +84,8 @@ export default class GameScene extends Phaser.Scene {
   finish(won) {
     this.finished = true;
     this.resultText.setText(won ? 'Victoire !' : 'Défaite').setAlign('center');
-    const button = this.add.text(640, 440, 'Continuer', { fontSize: '28px', color: '#ffffff', backgroundColor: '#4a4560', padding: { x: 24, y: 10 } }).setOrigin(0.5);
+    const button = this.add.text(640, 440, 'Continuer', { ...BUTTON_STYLE, fontSize: '28px', padding: { x: 24, y: 10 } }).setOrigin(0.5);
+    addFrame(this, button);
     button.setInteractive({ useHandCursor: true });
     button.on('pointerdown', () => {
       this.scene.stop();
