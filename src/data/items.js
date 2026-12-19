@@ -8,6 +8,9 @@ export const ITEMS = {
   torch: { id: 'torch', name: 'Torche', burn: 6, cooldown: 3, price: 20 },
   fang: { id: 'fang', name: 'Croc venimeux', poison: 1, cooldown: 2.5, price: 20 },
   buckler: { id: 'buckler', name: 'Targe', shield: 25, cooldown: 3, price: 15 },
+  // Objets passifs : pas de recharge, ils renforcent leurs voisins dans la tour
+  whetstone: { id: 'whetstone', name: 'Pierre à aiguiser', aura: { sides: ['above'], stat: 'damage', amount: 8 }, price: 15 },
+  banner: { id: 'banner', name: 'Bannière', aura: { sides: ['above', 'below'], stat: 'damage', amount: 4 }, price: 20 },
 };
 
 // Chaque appel renvoie un nouvel exemplaire de l'objet

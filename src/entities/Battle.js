@@ -1,3 +1,5 @@
+import { boostedStats } from './neighbors.js';
+
 // Combat automatique entre deux tours. Le temps est compté en millisecondes
 // entières pour que le résultat soit toujours le même.
 const STEP_MS = 10;
@@ -22,6 +24,7 @@ export default class Battle {
     this.pending = 0;
     this.winner = null;
     this.timers = new Map();
+    this.stats = new Map([...boostedStats(player.items), ...boostedStats(enemy.items)]);
     for (const item of [...player.items, ...enemy.items].filter(Boolean)) this.timers.set(item, 0);
   }
 
@@ -47,17 +50,19 @@ export default class Battle {
   }
 
   attack(source, target, hits) {
-    for (const item of source.items.filter(Boolean)) {
+    // Les objets passifs, sans recharge, ne frappent pas
+    for (const item of source.items.filter((i) => i?.cooldown)) {
       const timer = this.timers.get(item) + STEP_MS;
       if (timer < Math.round(item.cooldown * 1000)) {
         this.timers.set(item, timer);
         continue;
       }
       this.timers.set(item, 0);
-      damage(target, item.damage);
-      target.burn += item.burn;
-      target.poison += item.poison;
-      source.shield += item.shield;
+      const stats = this.stats.get(item);
+      damage(target, stats.damage);
+      target.burn += stats.burn;
+      target.poison += stats.poison;
+      source.shield += stats.shield;
       hits.push({ item, source, target });
     }
   }
@@ -79,6 +84,6 @@ export default class Battle {
 
   // Avancement de la recharge d'un objet, de 0 à 1
   progress(item) {
-    return this.timers.get(item) / (item.cooldown * 1000);
+    return item.cooldown ? this.timers.get(item) / (item.cooldown * 1000) : 0;
   }
 }
